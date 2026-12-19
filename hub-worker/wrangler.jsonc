@@ -1,0 +1,17 @@
+{
+  // The Hub: a SQLite-backed Durable Object + a cron that refreshes it every minute, 24/7.
+  // It is the only place that calls GeckoTerminal / DexScreener / Jupiter / RugCheck and Workers AI,
+  // so provider limits hold no matter how many people open the Pages site.
+  // Deploy:  cd hub-worker && npx wrangler deploy      (or Workers Builds with root directory "hub-worker")
+  // Variables and secrets for the Hub (JUPITER_API_KEY, AI_MODEL, AI_DAILY_MAX, DISABLE_AI ...) belong to THIS Worker, not to Pages.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "memevanta-hub",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  "triggers": { "crons": ["* * * * *"] },
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}

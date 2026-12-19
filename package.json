@@ -1,0 +1,16 @@
+{
+  "name": "memevanta",
+  "version": "3.9.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npx --yes wrangler@4 dev",
+    "deploy": "npx --yes wrangler@4 deploy",
+    "check": "node --check src/worker.js && node --check src/hub.js && node --check src/tracker.js && node --check functions/api/ai.js && node --check functions/api/tokens.js && node --check hub-worker/src/index.js && node --check functions/api/tracker.js && node --check functions/api/feed.js && node --check functions/api/_middleware.js && node --check functions/api/health.js && node --check functions/api/provider.js && node --check functions/api/solana-rpc.js && node --check functions/api/cases.js && node tests/structure-check.mjs && node tests/check-html.mjs",
+    "test": "node tests/smoke.mjs && node tests/hub.test.mjs && node tests/tracker.test.mjs && node tests/security-check.mjs",
+    "verify:deploy": "node tests/verify-deploy.mjs"
+  }
+}

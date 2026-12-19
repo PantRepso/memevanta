@@ -1,0 +1,28 @@
+{
+  // DEFAULT deployment: ONE Cloudflare Worker = static site + /api/* + Hub Durable Object + 24/7 cron + Workers AI.
+  // Deploy with the plain default command: npx wrangler deploy   (Workers Builds: build command empty, deploy command default).
+  // Prefer Cloudflare Pages? Copy wrangler.pages.jsonc over this file and follow PANDUAN_PAGES_ID.md (needs a 2nd Worker: hub-worker/).
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "memevanta",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // Keep variables/secrets that you add in the dashboard when `wrangler deploy` runs.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Only /api/* runs Worker code; everything else is served as free static assets.
+    "run_worker_first": ["/api/*"]
+  },
+  // Hub: SQLite-backed Durable Object (works on the Workers Free plan). It is the single place that
+  // calls GeckoTerminal/Jupiter, so the free-tier limits hold no matter how many people visit.
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // Runs every minute, 24/7, whether or not anyone has the site open. (Free plan: 5 cron triggers.)
+  "triggers": { "crons": ["* * * * *"] },
+  // Workers AI (free 10,000 Neurons/day, no extra signup). Powers the AI Tracker reports. Remove this line to run without AI.
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+  // OPTIONAL D1 (leave out for the first deployment). Binding name must stay MEMEVANTA_DB:
+  // , "d1_databases": [{ "binding": "MEMEVANTA_DB", "database_name": "memevanta", "database_id": "PASTE-ID" }]
+}

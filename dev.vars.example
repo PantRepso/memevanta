@@ -1,0 +1,24 @@
+# Copy this file to .dev.vars (with a leading dot) for local development: cp dev.vars.example .dev.vars
+# Never commit .dev.vars. Real keys go in Cloudflare Pages -> Settings -> Variables and Secrets (type: Secret).
+# Optional: Jupiter production API key. Without it, keyless Tokens V2 works at 0.5 req/s.
+JUPITER_API_KEY=
+
+# Optional: a private RPC URL OR Helius API key (one is enough).
+SOLANA_RPC_URL=
+HELIUS_API_KEY=
+
+# Optional GoPlus access token, if your access tier requires one.
+GOPLUS_ACCESS_TOKEN=
+
+# Set true only after confirming your intended DexScreener API use is permitted.
+ALLOW_DEXSCREENER=false
+
+# AI Tracker (Workers AI). Defaults shown; all optional.
+# AI_MODEL=@cf/google/gemma-4-26b-a4b-it
+# AI_DAILY_MAX=60
+# AI_AUTO_MAX=12
+# DISABLE_AI=false
+# DISABLE_DEXSCREENER=false
+
+# D1 public POST is disabled by default. Enable only after adding abuse protection.
+ENABLE_PUBLIC_CASE_WRITES=false

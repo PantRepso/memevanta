@@ -1,0 +1,11 @@
+{
+  // OPTIONAL Pages variant. To use it, replace wrangler.jsonc with a copy of this file (Pages reads root wrangler.jsonc).
+  // CLOUDFLARE PAGES project (pages.dev). Pages serves public/ and runs functions/ (the /api/* handlers).
+  // Pages cannot host a Durable Object or a cron trigger, so the Hub lives in the separate Worker "memevanta-hub"
+  // (folder hub-worker/). DEPLOY hub-worker FIRST, then this Pages project.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "memevanta",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub", "script_name": "memevanta-hub" }] }
+}
