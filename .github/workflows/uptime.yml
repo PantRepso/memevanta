@@ -1,0 +1,37 @@
+name: MEMEVANTA uptime watch
+
+# Every 15 minutes: confirm the site answers and the Hub snapshot is fresh. A failed run makes GitHub
+# email the repository owner. Set the repository variable SITE_URL (Settings -> Secrets and variables ->
+# Actions -> Variables), e.g. https://memevanta.YOUR-SUBDOMAIN.workers.dev
+# Note: GitHub pauses scheduled workflows in a repository with no activity for 60 days.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check /api/health and Hub freshness
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then echo "Repository variable SITE_URL is not set; nothing to check."; exit 0; fi
+          case "$SITE_URL" in https://*) ;; *) echo "SITE_URL must start with https://"; exit 1;; esac
+          curl -fsS --retry 3 --retry-delay 5 --max-time 30 "${SITE_URL%/}/api/health" -o health.json
+          node -e '
+            const h = JSON.parse(require("fs").readFileSync("health.json", "utf8"));
+            const fail = m => { console.error("FAIL: " + m); process.exit(1); };
+            if (!h.ok) fail("health not ok");
+            if (!h.hub || !h.hub.bound) fail("Hub Durable Object is not bound");
+            if (h.hub.error) fail("Hub unreachable: " + h.hub.error);
+            if (h.hub.refreshAgeSec == null || h.hub.refreshAgeSec > 600) fail("Hub has not refreshed for " + h.hub.refreshAgeSec + "s");
+            const f = h.hub.feeds || {};
+            const sol = [f["g:solana:new_pools"], f["g:solana:trending_pools"]].filter(Boolean);
+            if (!sol.length || sol.every(x => x.ageSec == null || x.ageSec > 900)) fail("Solana pool feeds are stale: " + JSON.stringify(sol));
+            console.log("OK: hub refreshed " + h.hub.refreshAgeSec + "s ago; cron " + h.hub.cronAgeSec + "s ago; solana feed ages " + sol.map(x => x.ageSec).join("/") + "s");
+          '
